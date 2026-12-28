@@ -1,5 +1,5 @@
-# Deployment draft
-Update the catalogue base URL to the actual GitHub project prefix with trailing slash. Regenerate and commit source and generated site; do not patch generated files. Pages runs deterministic/static, model, actual-app synthetic DOM, loopback HTTP and installed Chrome verification before artifact upload. Deployment is a separate main-only job with Pages/id-token permissions. CodeQL scans JS, Python and Actions; troubleshoot actual findings rather than weakening gates. The candidate has no release, registry, commerce or licence grant. Owner review/configuration and genuine hosted browser success are required before deployment.
+# Deployment
+Update the catalogue base URL to the actual GitHub project prefix with trailing slash. Regenerate and commit source and generated site; do not patch generated files. Pages runs deterministic/static, model, actual-app synthetic DOM, loopback HTTP and installed Chrome verification before artifact upload. Deployment is a separate main-only job with Pages/id-token permissions. CodeQL scans JS, Python and Actions; troubleshoot actual findings rather than weakening gates. The candidate has no release, registry, commerce or licence grant. The configured owner and hosted browser gate are required for each subsequent deployment.
 
 ## Verified deployment
 
