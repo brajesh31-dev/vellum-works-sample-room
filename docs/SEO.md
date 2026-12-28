@@ -1,0 +1,2 @@
+# Canonical metadata
+The catalogue base URL controls all internal prefixes, canonical URLs and sitemap. Eight canonical routes, a noindex custom 404, unique page titles and descriptions, Open Graph titles/descriptions and robots are included. The optional paper query initializes the bench but canonical remains the bench page. Keep stable paper slugs and regenerate metadata when moving the site. Do not add commercial product, price, stock or review schema: the material studies are fictional.
