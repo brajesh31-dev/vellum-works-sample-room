@@ -1,0 +1,1 @@
+Fictional independent visual material studies. All vectors, prose and code are original. Colours and texture are illustrations, not physical specifications. No real products, samples, clients, commerce or protected assets. No licence grant/publication.
