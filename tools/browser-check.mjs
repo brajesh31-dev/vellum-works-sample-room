@@ -18,7 +18,8 @@ const evaluate=async expression=>{const response=await request('Runtime.evaluate
 const operations=Object.freeze({
  ready:'function(pathname,search){return document.readyState==="complete"&&location.pathname===pathname&&location.search===search}',
  point:'function(selector){const el=document.querySelector(selector);if(!el||el.hidden)throw Error("No visible target");el.scrollIntoView({block:"center",behavior:"instant"});const b=el.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}}',
- enter:'function(selector,value){const el=document.querySelector(selector);if(!el)throw Error("No input");el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))}'
+ enter:'function(selector,value){const el=document.querySelector(selector);if(!(el instanceof HTMLSelectElement))throw Error("Native select required");el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));return el.value}',
+ nativeSelect:'function(selector){const el=document.querySelector(selector);if(!(el instanceof HTMLSelectElement))throw Error("Native select required");el.scrollIntoView({block:"center"});el.focus();globalThis.vellumTrustedSelect=0;el.addEventListener("input",e=>{if(e.isTrusted)globalThis.vellumTrustedSelect++},{once:true});return document.activeElement===el}'
 });
 async function invoke(op,...args){assert.ok(Object.hasOwn(operations,op));const global=await request('Runtime.evaluate',{expression:'globalThis'}),objectId=global.result.objectId;assert.ok(objectId);try{const result=await request('Runtime.callFunctionOn',{objectId,functionDeclaration:operations[op],arguments:args.map(value=>({value})),awaitPromise:true,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);return result.result.value}finally{await request('Runtime.releaseObject',{objectId})}}
 async function navigate(path){await request('Page.navigate',{url:base+path});const dest=new URL(base+path);for(let n=0;n<100;n++){if(await invoke('ready',dest.pathname,dest.search))return;await sleep(50)}throw Error('Navigation timeout '+path)}
@@ -39,10 +40,16 @@ try{
  assert.equal(await summaryA(),'Chalk / Portrait folio / Carbon');assert.equal(await summaryB(),'Dune / Landscape folio / Cobalt');
  assert.match(await diff(),/3 of 3/);
  await invoke('enter','#a-paper','slate');await invoke('enter','#a-format','square');await invoke('enter','#a-ink','ivory');
- assert.equal(await summaryA(),'Slate / Square study / Ivory');assert.equal(await summaryB(),'Dune / Landscape folio / Cobalt');
+ assert.deepEqual(await evaluate("['#a-paper','#a-format','#a-ink'].map(s=>document.querySelector(s).value)"),['slate','square','ivory']);assert.equal(await summaryA(),'Slate / Square study / Ivory');assert.equal(await summaryB(),'Dune / Landscape folio / Cobalt');
  assert.deepEqual(await evaluate("(()=>{const p=document.querySelector('[data-slot=a] [data-preview]');return [p.dataset.paper,p.dataset.format,p.dataset.ink,getComputedStyle(p).getPropertyValue('--sheet').trim(),getComputedStyle(p).getPropertyValue('--w').trim(),getComputedStyle(p).getPropertyValue('--mark').trim()]})()"),['slate','square','ivory','#586873','66%','#fff3d7']);
  assert.match(await evaluate("document.querySelector('[data-slot=a] [data-note]').textContent"),/Higher simulated/);
- await invoke('enter','#a-ink','carbon');assert.match(await evaluate("document.querySelector('[data-slot=a] [data-note]').textContent"),/Lower simulated/);
+ assert.equal(await invoke('nativeSelect','#a-ink'),true);
+ await request('Input.dispatchKeyEvent',{type:'rawKeyDown',key:'Home',code:'Home',windowsVirtualKeyCode:36,nativeVirtualKeyCode:36});
+ await request('Input.dispatchKeyEvent',{type:'keyUp',key:'Home',code:'Home',windowsVirtualKeyCode:36,nativeVirtualKeyCode:36});
+ assert.equal(await evaluate("document.querySelector('#a-ink').value"),'carbon');
+ assert.equal(await evaluate('globalThis.vellumTrustedSelect'),1,'Physical keyboard selects actual native input');
+ assert.equal(await summaryA(),'Slate / Square study / Carbon');
+ assert.match(await evaluate("document.querySelector('[data-slot=a] [data-note]').textContent"),/Lower simulated/);
  await click('[data-copy]');assert.equal(await summaryA(),await summaryB());assert.match(await diff(),/All three/);
  await invoke('enter','#b-format','landscape');assert.match(await diff(),/1 of 3/);assert.equal(await summaryA(),'Slate / Square study / Carbon');
  await evaluate("document.querySelector('[data-swap]').focus()");await request('Input.dispatchKeyEvent',{type:'rawKeyDown',key:' ',code:'Space',windowsVirtualKeyCode:32,nativeVirtualKeyCode:32});await request('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32,nativeVirtualKeyCode:32});assert.equal(await summaryA(),'Slate / Landscape folio / Carbon');assert.equal(await summaryB(),'Slate / Square study / Carbon');
