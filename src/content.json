@@ -1,0 +1,10 @@
+{
+ "base":"https://brajesh31-dev.github.io/vellum-works-sample-room/",
+ "papers":[
+ {"id":"chalk","name":"Chalk","label":"01 / Fine field","category":"Quiet","summary":"A pale, fine-grained fictional paper study. A deliberately near-white field gives compact ink marks room to breathe.","note":"The plate uses a close grid of subtle marks around a broad blank. It illustrates a visual texture, not actual paper composition, weight, finish, durability or sourcing.","color":"#e8e4d8","texture":"fine"},
+ {"id":"dune","name":"Dune","label":"02 / Warm field","category":"Warm","summary":"A warm ochre-tinted fictional surface with a loosely spaced directional visual grain.","note":"The directional lines create visible movement at the surface edge. They are authored graphic marks, not a physical material specification or claim of manufactured grain.","color":"#c8a779","texture":"lines"},
+ {"id":"slate","name":"Slate","label":"03 / Deep field","category":"Deep","summary":"A dark blue-grey fictional paper study that makes pale and blue marks read differently.","note":"The plate uses isolated clusters and larger gaps to break up a dense field. The study compares visual contrast only; no measurement, paper manufacturing process or product quality is implied.","color":"#586873","texture":"dots"}
+ ],
+ "formats":[{"id":"portrait","name":"Portrait folio"},{"id":"square","name":"Square study"},{"id":"landscape","name":"Landscape folio"}],
+ "inks":[{"id":"carbon","name":"Carbon","color":"#171a20"},{"id":"cobalt","name":"Cobalt","color":"#184be7"},{"id":"ivory","name":"Ivory","color":"#fff3d7"}]
+}
