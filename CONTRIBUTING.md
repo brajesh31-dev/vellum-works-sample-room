@@ -1,0 +1,2 @@
+# Contributing
+Provide independently authored visual studies and meaningful material descriptions. Keep the fictional disclosure, exact colour/format rosters, accessible textual summary and local-only behaviour. No actual product claims, commerce, physical sample orders, third-party artwork, font files or personal data. Update source rather than generated output, run all tests and document genuine browser evidence separately from synthetic DOM checks.
